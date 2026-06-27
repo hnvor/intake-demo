@@ -11,8 +11,8 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useInterviewSession } from '../hooks/useInterviewSession.js'
 import InterviewChat from '../components/InterviewChat.jsx'
-import { AREAS } from '../lib/areas.js'
-import { COVERED_AT } from '../components/DiscoveryMap.jsx'
+import DiscoveryMap from '../components/DiscoveryMap.jsx'
+import QuoteRail from '../components/QuoteRail.jsx'
 
 function Wordmark() {
   return (
@@ -28,28 +28,10 @@ function Wordmark() {
   )
 }
 
-// Compact 8-segment progress — friendlier than the full discovery map for the
-// interviewee, but the same idea: the brief filling up as they talk.
-function Progress({ coverage }) {
-  const covered = AREAS.filter((a) => (coverage?.[a.key] ?? 0) >= COVERED_AT).length
-  return (
-    <div className="flex items-center gap-2.5">
-      <div className="flex items-center gap-1" aria-hidden="true">
-        {AREAS.map((a) => {
-          const v = coverage?.[a.key] ?? 0
-          const cls = v >= COVERED_AT ? 'bg-sage' : v > 0 ? 'bg-honey-300' : 'bg-line'
-          return <span key={a.key} className={`h-1.5 w-4 rounded-full transition-colors ${cls}`} />
-        })}
-      </div>
-      <span className="label-mono whitespace-nowrap text-faint">{covered}/8</span>
-    </div>
-  )
-}
-
 export default function ClientInterview() {
   const { id } = useParams()
   const session = useInterviewSession(id)
-  const { client, coverage, ready, generating } = session
+  const { client, coverage, currentArea, quotes, ready, generating } = session
 
   // Resume straight into the conversation if it already has messages.
   const resumed = (client?.messages?.length ?? 0) > 0
@@ -67,36 +49,45 @@ export default function ClientInterview() {
   if (phase === 'done') return <ThankYou />
   if (generating) return <Wrapping />
 
+  const map = <DiscoveryMap coverage={coverage} currentArea={currentArea} />
+  const rail = <QuoteRail quotes={quotes} />
+
   return (
-    <div className="flex h-screen flex-col bg-paper">
+    <div className="bg-paper lg:flex lg:h-screen lg:flex-col">
       <header className="sticky top-0 z-30 shrink-0 border-b border-line bg-paper/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-5 py-3.5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <Wordmark />
-          <div className="flex items-center gap-4">
-            <Progress coverage={coverage} />
-            <button
-              type="button"
-              onClick={handleFinish}
-              disabled={generating}
-              className={
-                'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all active:translate-y-px disabled:opacity-60 ' +
-                (ready
-                  ? 'bg-honey text-card shadow-honey hover:bg-honey-600'
-                  : 'text-muted hover:text-ink')
-              }
-            >
-              {generating ? 'Sending…' : ready ? 'Wrap up & send' : 'Finish early'}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleFinish}
+            disabled={generating}
+            className={
+              'inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium transition-all active:translate-y-px disabled:opacity-60 ' +
+              (ready
+                ? 'bg-honey text-card shadow-honey hover:bg-honey-600'
+                : 'border border-line bg-card text-ink shadow-soft hover:shadow-lift')
+            }
+          >
+            {ready ? 'Wrap up & send' : 'Finish early'}
+          </button>
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:grid lg:h-full lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6 lg:px-8">
+        <div className="pt-5 lg:hidden">{map}</div>
+
         <InterviewChat
           session={session}
           onRetryFinish={handleFinish}
           idlePlaceholder="Type your answer to begin…"
         />
+
+        <aside className="hidden min-h-0 flex-col gap-5 overflow-y-auto py-6 lg:flex">
+          {map}
+          {rail}
+        </aside>
+
+        <div className="pb-10 lg:hidden">{rail}</div>
       </div>
     </div>
   )
