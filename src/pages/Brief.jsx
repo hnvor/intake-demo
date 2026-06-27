@@ -15,6 +15,8 @@ import { getClient } from '../store/clients.js'
 import { AREA_KEYS, labelFor } from '../lib/areas.js'
 import BriefSection from '../components/BriefSection.jsx'
 import BriefQuotes from '../components/BriefQuotes.jsx'
+import DiscoveryMap from '../components/DiscoveryMap.jsx'
+import QuoteRail from '../components/QuoteRail.jsx'
 
 // Order brief.sections into the frozen canonical order, defensively.
 function orderedSections(sections = []) {
@@ -126,7 +128,7 @@ function Transcript({ messages = [] }) {
     )
   }
   return (
-    <div className="mx-auto max-w-2xl space-y-5 py-2">
+    <div className="max-w-2xl space-y-5 py-2">
       {messages.map((m, i) => {
         const isAssistant = m.role === 'assistant'
         return (
@@ -204,7 +206,12 @@ export default function Brief() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-5 pb-28 pt-10">
+      <main
+        className={
+          'mx-auto px-5 pb-28 pt-10 ' +
+          (tab === 'conversation' ? 'max-w-6xl' : 'max-w-4xl')
+        }
+      >
         {/* Document header */}
         <div className="animate-fade-up">
           <span className="label-mono text-honey-600">
@@ -242,8 +249,12 @@ export default function Brief() {
 
         {/* ── CONVERSATION TAB ── */}
         {tab === 'conversation' ? (
-          <div className="animate-fade-up mt-10">
+          <div className="animate-fade-up mt-10 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
             <Transcript messages={client.messages} />
+            <aside className="mt-10 space-y-5 lg:mt-0 lg:sticky lg:top-24">
+              <DiscoveryMap coverage={client.coverage} />
+              <QuoteRail quotes={client.quotes} />
+            </aside>
           </div>
         ) : null}
 
