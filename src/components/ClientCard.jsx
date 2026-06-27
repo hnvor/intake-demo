@@ -8,6 +8,7 @@
 // Clicking the card routes to /brief/:id (brief_ready) or /interview/:id.
 // ─────────────────────────────────────────────────────────────────────────
 
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AREAS } from '../lib/areas.js'
 
@@ -87,7 +88,44 @@ function StatusPill({ status }) {
   )
 }
 
-export default function ClientCard({ client }) {
+// Inline "copy the client link" — stops propagation so it doesn't open the card.
+function CardCopyLink({ value }) {
+  const [copied, setCopied] = useState(false)
+  const copy = async (e) => {
+    e.stopPropagation()
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1600)
+    } catch {
+      /* ignore in a demo */
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      className={
+        'inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors ' +
+        (copied ? 'text-sage-600' : 'text-muted hover:text-honey-700')
+      }
+    >
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {copied ? (
+          <path d="M20 6L9 17l-5-5" />
+        ) : (
+          <>
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </>
+        )}
+      </svg>
+      {copied ? 'Copied' : 'Copy link'}
+    </button>
+  )
+}
+
+export default function ClientCard({ client, shareLink }) {
   const navigate = useNavigate()
   const ready = client.status === 'brief_ready'
   const dest = ready ? `/brief/${client.id}` : `/interview/${client.id}`
@@ -143,9 +181,13 @@ export default function ClientCard({ client }) {
 
       {/* footer */}
       <div className="flex items-center justify-between border-t border-line-card pt-4">
-        <span className="label-mono normal-case tracking-normal text-faint">
-          {timeAgo(client.createdAt)}
-        </span>
+        {!ready && shareLink ? (
+          <CardCopyLink value={shareLink} />
+        ) : (
+          <span className="label-mono normal-case tracking-normal text-faint">
+            {timeAgo(client.createdAt)}
+          </span>
+        )}
         <span className="flex items-center gap-1 text-[13px] font-medium text-honey-700 opacity-0 transition-opacity group-hover:opacity-100">
           {ready ? 'View brief' : 'Continue'}
           <svg

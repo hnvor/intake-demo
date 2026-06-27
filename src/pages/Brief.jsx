@@ -51,7 +51,7 @@ function briefToText(client) {
 function BackLink() {
   return (
     <Link
-      to="/"
+      to="/dashboard"
       className="group inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink"
     >
       <span aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5">
@@ -179,8 +179,8 @@ export default function Brief() {
           This brief may have been deleted, or the link is wrong.
         </p>
         <Link
-          to="/"
-          className="mt-8 inline-flex rounded-full bg-honey px-5 py-2.5 font-medium text-white shadow-honey transition-transform hover:-translate-y-0.5"
+          to="/dashboard"
+          className="mt-8 inline-flex rounded-full bg-honey px-5 py-2.5 font-medium text-card shadow-honey transition-transform hover:-translate-y-0.5"
         >
           Back to clients
         </Link>
@@ -258,7 +258,7 @@ export default function Brief() {
               </p>
               <Link
                 to={`/interview/${client.id}`}
-                className="mt-7 inline-flex rounded-full bg-honey px-5 py-2.5 font-medium text-white shadow-honey transition-transform hover:-translate-y-0.5"
+                className="mt-7 inline-flex rounded-full bg-honey px-5 py-2.5 font-medium text-card shadow-honey transition-transform hover:-translate-y-0.5"
               >
                 Continue the interview
               </Link>

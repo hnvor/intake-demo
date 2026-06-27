@@ -22,9 +22,11 @@
 //   saveTranscript(id, messages) -> Client | null
 //   saveCoverage(id, coverage)   -> Client | null
 //   saveQuotes(id, quotes)       -> Client | null
+//   saveCurrentArea(id, area)    -> Client | null   (persists the active area glow)
 //   saveBrief(id, brief)         -> Client | null   (also sets status 'brief_ready'
 //                                                     + headline from brief)
 //   deleteClient(id)             -> void
+//   resetDemo()                  -> void            (wipe + restore seed clients)
 //
 // React helper:
 //   useClients() -> Client[]  (re-reads on window focus + storage events)
@@ -110,6 +112,7 @@ export function createClient({ name }) {
     messages: [],
     coverage: emptyCoverage(),
     quotes: [],
+    currentArea: null,
     brief: null,
   }
   const clients = read()
@@ -130,6 +133,10 @@ export function saveQuotes(id, quotes) {
   return update(id, { quotes: Array.isArray(quotes) ? quotes : [] })
 }
 
+export function saveCurrentArea(id, currentArea) {
+  return update(id, { currentArea: currentArea ?? null })
+}
+
 export function saveBrief(id, brief) {
   return update(id, {
     brief: brief || null,
@@ -140,6 +147,15 @@ export function saveBrief(id, brief) {
 
 export function deleteClient(id) {
   write(read().filter((c) => c.id !== id))
+}
+
+// Wipe everything and restore the original seed clients. Used by the "Reset
+// demo" control so the public demo always looks clean for the next visitor.
+export function resetDemo() {
+  if (!hasStorage) return
+  window.localStorage.removeItem(STORAGE_KEY)
+  write(seedClients)
+  window.localStorage.setItem(SEEDED_FLAG, '1')
 }
 
 // ── React hook ─────────────────────────────────────────────────────────────

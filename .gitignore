@@ -29,3 +29,6 @@ dist-ssr
 
 # Vite temp
 vite.config.js.timestamp-*
+
+.vercel
+.env*
